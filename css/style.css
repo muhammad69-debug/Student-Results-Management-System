@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --page-bg: #f4f7fb;
+  --ink: #17233b;
+  --muted: #68758b;
+  --primary: #3157d5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Cairo', Tahoma, Arial, sans-serif;
+  background: var(--page-bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+.navbar {
+  background: #172746;
+  box-shadow: 0 4px 18px rgba(20, 35, 65, .12);
+}
+
+.navbar-brand {
+  font-weight: 800;
+}
+
+header h1 {
+  color: #172746;
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+}
+
+header p {
+  font-size: .98rem;
+}
+
+.panel-card {
+  border: 1px solid #e7ecf4;
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(29, 48, 82, .06);
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #1c2d4c;
+}
+
+.form-label {
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.form-control {
+  min-height: 45px;
+  border-color: #dce3ef;
+  border-radius: 10px;
+}
+
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 .2rem rgba(49, 87, 213, .12);
+}
+
+.btn {
+  border-radius: 10px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.students-list {
+  display: grid;
+  gap: 10px;
+}
+
+.student-item {
+  border: 1px solid #e8edf5;
+  background: #fbfcfe;
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.student-name {
+  font-weight: 700;
+}
+
+.student-meta {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.empty-state {
+  background: #f7f9fc;
+  color: #8490a3;
+  text-align: center;
+  border: 1px dashed #d8e0ec;
+  border-radius: 12px;
+  padding: 22px 12px;
+}
+
+.committee-card {
+  border-top: 4px solid #f2bd43;
+}
+
+.report-summary {
+  background: #fff9e9;
+  border: 1px solid #f5e4b7;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.report-student {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.report-student:last-child {
+  border-bottom: 0;
+}
+
+.average-value {
+  font-weight: 800;
+  color: #1c7b55;
+  white-space: nowrap;
+}
+
+.alert {
+  border-radius: 10px;
+}
+
+@media (max-width: 575px) {
+  main.container {
+    padding-top: 2rem !important;
+  }
+
+  .card-body {
+    padding: 1.2rem !important;
+  }
+
+  .student-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
