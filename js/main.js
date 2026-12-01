@@ -52,4 +52,116 @@ class Student {
         return (this.#grade1 + this.#grade2 + this.#grade3) / 3;
     }
 
-    get attendance
+    get attendanceRate() {
+        return this.#attendance;
+    }
+}
+
+// Students List
+const studentsList = [];
+
+// DOM Elements
+const studentName = document.getElementById("studentName");
+const grade1 = document.getElementById("grade1");
+const grade2 = document.getElementById("grade2");
+const grade3 = document.getElementById("grade3");
+const attendance = document.getElementById("attendance");
+
+const addStudentBtn = document.getElementById("addStudentBtn");
+const mercyBtn = document.getElementById("mercyBtn");
+
+const errorBox = document.getElementById("errorBox");
+const studentsBox = document.getElementById("studentsBox");
+const reportBox = document.getElementById("reportBox");
+
+// Add Student
+addStudentBtn.onclick = function () {
+    try {
+        errorBox.textContent = "";
+
+        const student = new Student(
+            studentName.value,
+            grade1.value,
+            grade2.value,
+            grade3.value,
+            attendance.value
+        );
+
+        studentsList.push(student);
+
+        const studentItem = document.createElement("div");
+
+        studentItem.className = "alert alert-success";
+        studentItem.textContent =
+            `اسم الطالب: ${student.name} - المتوسط: ${student.average.toFixed(2)}`;
+
+        studentsBox.appendChild(studentItem);
+
+        // Clear Inputs
+        studentName.value = "";
+        grade1.value = "";
+        grade2.value = "";
+        grade3.value = "";
+        attendance.value = "";
+
+    } catch (error) {
+        errorBox.textContent = error.message;
+    }
+};
+
+// Mercy Committee
+mercyBtn.onclick = function () {
+    errorBox.textContent = "";
+
+    // Filter: Students with average between 40 and 49
+    const strugglingStudents = studentsList.filter(student =>
+        student.average >= 40 && student.average <= 49
+    );
+
+    // Map: Add 5 mercy marks
+    const updatedStudents = strugglingStudents.map(student => ({
+        name: student.name,
+        newAverage: student.average + 5
+    }));
+
+    // Reduce: Calculate total averages
+    const totalAverage = updatedStudents.reduce(
+        (sum, student) => sum + student.newAverage,
+        0
+    );
+
+    // Prevent division by zero
+    const generalAverage = updatedStudents.length > 0
+        ? totalAverage / updatedStudents.length
+        : 0;
+
+    // Display Final Report
+    if (updatedStudents.length === 0) {
+        reportBox.innerHTML = `
+            <div class="alert alert-info">
+                لا يوجد طلاب متعثرون يستحقون لجنة الرأفة.
+            </div>
+        `;
+        return;
+    }
+
+    const studentsNames = updatedStudents.map(student => `
+        <li>
+            ${student.name} - المتوسط بعد الرأفة:
+            ${student.newAverage.toFixed(2)}
+        </li>
+    `).join("");
+
+    reportBox.innerHTML = `
+        <div class="alert alert-primary">
+            <h4>التقرير النهائي للجنة الرأفة</h4>
+            <p>عدد الطلاب المتعثرين: ${updatedStudents.length}</p>
+            <h5>أسماء الطلاب:</h5>
+            <ul>${studentsNames}</ul>
+            <h5>
+                المتوسط العام بعد الرأفة:
+                ${generalAverage.toFixed(2)}
+            </h5>
+        </div>
+    `;
+};
