@@ -1,167 +1,148 @@
-// Student Management System - Task 3
-
 class Student {
-    #grade1;
-    #grade2;
-    #grade3;
+    #grades;
     #attendance;
 
-    constructor(name, grade1, grade2, grade3, attendance) {
-        if (!name || !name.trim()) {
-            throw new Error("من فضلك أدخل اسم الطالب");
-        }
+    constructor(name, g1, g2, g3, attendance) {
+        if (!name.trim()) throw new Error("أدخل اسم الطالب");
 
         this.name = name.trim();
-        this.grade1 = grade1;
-        this.grade2 = grade2;
-        this.grade3 = grade3;
-        this.attendance = attendance;
-    }
+        this.#grades = [g1, g2, g3].map(Number);
+        this.#attendance = Number(attendance);
 
-    set grade1(value) {
-        this.#grade1 = this.validate(value, "المادة الأولى");
-    }
-
-    set grade2(value) {
-        this.#grade2 = this.validate(value, "المادة الثانية");
-    }
-
-    set grade3(value) {
-        this.#grade3 = this.validate(value, "المادة الثالثة");
-    }
-
-    set attendance(value) {
-        this.#attendance = this.validate(value, "نسبة الحضور");
-    }
-
-    validate(value, field) {
-        if (value === "" || value === null || value === undefined) {
-            throw new Error(`حقل ${field} مطلوب`);
-        }
-
-        const number = Number(value);
-
-        if (!Number.isFinite(number) || number < 0 || number > 100) {
-            throw new Error(`${field} يجب أن تكون بين 0 و100`);
-        }
-
-        return number;
+        [...this.#grades, this.#attendance].forEach(n => {
+            if (!Number.isFinite(n) || n < 0 || n > 100)
+                throw new Error("الدرجات والحضور يجب أن تكون من 0 إلى 100");
+        });
     }
 
     get average() {
-        return (this.#grade1 + this.#grade2 + this.#grade3) / 3;
+        return this.#grades.reduce((sum, grade) => sum + grade, 0) / 3;
     }
 
-    get attendanceRate() {
+    get attendance() {
         return this.#attendance;
+    }
+
+    get letterGrade() {
+        const a = this.average;
+        if (a >= 90) return "A";
+        if (a >= 80) return "B";
+        if (a >= 70) return "C";
+        if (a >= 60) return "D";
+        if (a >= 50) return "E";
+        return "F";
+    }
+
+    get result() {
+        return this.average >= 50 && this.attendance >= 75
+            ? "ناجح" : "راسب";
     }
 }
 
-// Students List
-const studentsList = [];
+const students = [];
 
-// DOM Elements
-const studentName = document.getElementById("studentName");
+const form = document.getElementById("studentForm");
+const nameInput = document.getElementById("studentName");
 const grade1 = document.getElementById("grade1");
 const grade2 = document.getElementById("grade2");
 const grade3 = document.getElementById("grade3");
 const attendance = document.getElementById("attendance");
 
-const addStudentBtn = document.getElementById("addStudentBtn");
-const mercyBtn = document.getElementById("mercyBtn");
-
-const errorBox = document.getElementById("errorBox");
-const studentsBox = document.getElementById("studentsBox");
+const studentsList = document.getElementById("studentsList");
+const studentCount = document.getElementById("studentCount");
+const committeeBtn = document.getElementById("committeeBtn");
 const reportBox = document.getElementById("reportBox");
+const errorBox = document.getElementById("errorBox");
+const successBox = document.getElementById("successBox");
 
-// Add Student
-addStudentBtn.onclick = function () {
+function renderStudents() {
+    studentsList.innerHTML = "";
+
+    students.forEach(student => {
+        const card = document.createElement("div");
+        card.className = "alert alert-light border mb-2";
+
+        const info = document.createElement("div");
+        info.textContent =
+            `الطالب: ${student.name} | المتوسط: ${student.average.toFixed(2)} | التقدير: ${student.letterGrade} | الحضور: ${student.attendance}% | النتيجة: ${student.result}`;
+
+        card.appendChild(info);
+        studentsList.appendChild(card);
+    });
+
+    studentCount.textContent = `عدد الطلاب: ${students.length}`;
+}
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    errorBox.classList.add("d-none");
+    successBox.classList.add("d-none");
+
     try {
-        errorBox.textContent = "";
-
         const student = new Student(
-            studentName.value,
+            nameInput.value,
             grade1.value,
             grade2.value,
             grade3.value,
             attendance.value
         );
 
-        studentsList.push(student);
+        students.push(student);
+        renderStudents();
 
-        const studentItem = document.createElement("div");
+        form.reset();
 
-        studentItem.className = "alert alert-success";
-        studentItem.textContent =
-            `اسم الطالب: ${student.name} - المتوسط: ${student.average.toFixed(2)}`;
-
-        studentsBox.appendChild(studentItem);
-
-        // Clear Inputs
-        studentName.value = "";
-        grade1.value = "";
-        grade2.value = "";
-        grade3.value = "";
-        attendance.value = "";
+        successBox.textContent = "تمت إضافة الطالب بنجاح";
+        successBox.classList.remove("d-none");
 
     } catch (error) {
         errorBox.textContent = error.message;
+        errorBox.classList.remove("d-none");
     }
-};
+});
 
-// Mercy Committee
-mercyBtn.onclick = function () {
-    errorBox.textContent = "";
-
-    // Filter: Students with average between 40 and 49
-    const strugglingStudents = studentsList.filter(student =>
-        student.average >= 40 && student.average <= 49
+committeeBtn.addEventListener("click", function() {
+    const eligible = students.filter(student =>
+        student.average >= 40 && student.average < 50
     );
 
-    // Map: Add 5 mercy marks
-    const updatedStudents = strugglingStudents.map(student => ({
+    const updated = eligible.map(student => ({
         name: student.name,
-        newAverage: student.average + 5
+        average: Math.min(student.average + 5, 100)
     }));
 
-    // Reduce: Calculate total averages
-    const totalAverage = updatedStudents.reduce(
-        (sum, student) => sum + student.newAverage,
-        0
+    const total = updated.reduce(
+        (sum, student) => sum + student.average, 0
     );
 
-    // Prevent division by zero
-    const generalAverage = updatedStudents.length > 0
-        ? totalAverage / updatedStudents.length
-        : 0;
+    const generalAverage = updated.length
+        ? (total / updated.length).toFixed(2)
+        : "0.00";
 
-    // Display Final Report
-    if (updatedStudents.length === 0) {
-        reportBox.innerHTML = `
-            <div class="alert alert-info">
-                لا يوجد طلاب متعثرون يستحقون لجنة الرأفة.
-            </div>
-        `;
+    if (!updated.length) {
+        reportBox.textContent =
+            "لا يوجد طلاب يستحقون لجنة الرأفة.";
         return;
     }
 
-    const studentsNames = updatedStudents.map(student => `
-        <li>
-            ${student.name} - المتوسط بعد الرأفة:
-            ${student.newAverage.toFixed(2)}
-        </li>
-    `).join("");
+    reportBox.innerHTML = "";
 
-    reportBox.innerHTML = `
-        <div class="alert alert-primary">
-            <h4>التقرير النهائي للجنة الرأفة</h4>
-            <p>عدد الطلاب المتعثرين: ${updatedStudents.length}</p>
-            <h5>أسماء الطلاب:</h5>
-            <ul>${studentsNames}</ul>
-            <h5>
-                المتوسط العام بعد الرأفة:
-                ${generalAverage.toFixed(2)}
-            </h5>
-        </div>
-    `;
-};
+    const title = document.createElement("h5");
+    title.textContent = "تقرير لجنة الرأفة";
+
+    const list = document.createElement("ul");
+
+    updated.forEach(student => {
+        const item = document.createElement("li");
+        item.textContent =
+            `${student.name}: ${student.average.toFixed(2)}`;
+        list.appendChild(item);
+    });
+
+    const summary = document.createElement("p");
+    summary.textContent =
+        `عدد الطلاب: ${updated.length} | المتوسط العام بعد الرأفة: ${generalAverage}`;
+
+    reportBox.append(title, list, summary);
+});
