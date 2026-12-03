@@ -9,8 +9,25 @@ class Student {
     #attendance;
 
     constructor(name, grade1, grade2, grade3, attendance) {
+
         if (!name || !name.trim()) {
             throw new Error("من فضلك أدخل اسم الطالب");
+        }
+
+        // Validate empty fields
+        const inputs = [
+            grade1,
+            grade2,
+            grade3,
+            attendance
+        ];
+
+        if (inputs.some(value =>
+            value === null ||
+            value === undefined ||
+            String(value).trim() === ""
+        )) {
+            throw new Error("من فضلك أكمل جميع الخانات");
         }
 
         this.name = name.trim();
@@ -26,9 +43,13 @@ class Student {
         const values = [...this.#grades, this.#attendance];
 
         if (values.some(value =>
-            !Number.isFinite(value) || value < 0 || value > 100
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > 100
         )) {
-            throw new Error("يجب أن تكون الدرجات والحضور بين 0 و100");
+            throw new Error(
+                "يجب أن تكون الدرجات والحضور بين 0 و100"
+            );
         }
     }
 
@@ -59,7 +80,8 @@ class Student {
 
     // Determine pass or fail
     get result() {
-        return this.average >= 50 && this.#attendance >= 75
+        return this.average >= 50 &&
+            this.#attendance >= 75
             ? "ناجح"
             : "راسب";
     }
@@ -191,7 +213,6 @@ form.addEventListener("submit", function(event) {
 
 committeeBtn.addEventListener("click", function() {
 
-    // Find eligible students
     const eligibleStudents = students.filter(student =>
         student.average >= 40 &&
         student.average < 50
@@ -207,14 +228,12 @@ committeeBtn.addEventListener("click", function() {
         return;
     }
 
-    // Add 5 marks to eligible students
     const updatedStudents = eligibleStudents.map(student => ({
         name: student.name,
         oldAverage: student.average,
         newAverage: Math.min(student.average + 5, 100)
     }));
 
-    // Calculate general average using reduce
     const total = updatedStudents.reduce(
         (sum, student) => sum + student.newAverage,
         0
@@ -252,7 +271,3 @@ committeeBtn.addEventListener("click", function() {
     reportBox.appendChild(summary);
 
 });
-
-// ==========================================
-// End of Project
-// ==========================================
